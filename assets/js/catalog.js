@@ -1,0 +1,5 @@
+'use strict';
+const courses=[{title:'Veri Yapıları',lessons:[{title:'Ağaçlar (Tree)',description:'Hafta 14 · Traversal, BST ve B-Tree',url:'courses/data-structures/trees/index.html'}]}];
+const root=document.getElementById('catalog');
+function renderCatalog(query=''){root.replaceChildren();for(const course of courses){const matches=course.lessons.filter(l=>(course.title+' '+l.title+' '+l.description).toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));if(!matches.length)continue;const section=document.createElement('section');const h=document.createElement('h2');h.textContent=course.title;section.append(h);for(const l of matches){const a=document.createElement('a');a.className='course-card';a.href=l.url;const title=document.createElement('h3');title.textContent=l.title;const desc=document.createElement('p');desc.textContent=l.description;a.append(title,desc);section.append(a)}root.append(section)}if(!root.children.length)root.textContent='Ders bulunamadı.'}
+document.getElementById('filter').oninput=e=>renderCatalog(e.target.value);renderCatalog();

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Ağaçlar | Veri Yapıları</title><link href="../../../assets/css/main.css" rel="stylesheet"/></head><body><aside><a class="back" href="../../../index.html">← Ders kataloğu</a><strong>VERİ YAPILARI / 14</strong><nav id="nav"></nav><button id="theme">Açık / koyu tema</button></aside><main><header><small>HAFTA 14 · İNTERAKTİF DERS NOTU</small><h1>Ağaç veri yapısı</h1><p>Temel kavramlar, dolaşma algoritmaları, ikili arama ağaçları ve B-Tree.</p><small>Kaynak: Dr. Öğr. Üyesi Ensar Arif Sağbaş, Ağaç.pdf (49 sayfa). Ek örnekler ve teknik açıklamalar eğitim amaçlıdır.</small></header>
+<section id="basics"><h2>1. Temel kavramlar</h2><p>Ağaç, doğrusal olmayan hiyerarşik veri yapısıdır. Bağlı liste, yığıt ve kuyruk ise doğrusal yapılardır. İkili ağaçta her düğüm en fazla iki çocuğa sahiptir; kök dışındaki her düğümün bir ebeveyni vardır. Boş ağaç mümkündür.</p><div id="basicTree"></div><table><tr><th>Terim</th><th>Açıklama</th></tr><tr><td>Node</td><td>Düğüm</td></tr><tr><td>Root</td><td>Kök, düzey 0</td></tr><tr><td>Child / Parent</td><td>Çocuk / ebeveyn</td></tr><tr><td>Leaf</td><td>Çocuğu olmayan düğüm</td></tr><tr><td>Sibling</td><td>Aynı ebeveynin çocukları</td></tr><tr><td>Ancestor / Descendant</td><td>Üst soy / alt soy</td></tr><tr><td>Branch / Subtree</td><td>Dal / alt ağaç</td></tr><tr><td>Depth</td><td>Kökten uzaklık (kenar sayısı)</td></tr><tr><td>Height</td><td>En derindeki yaprağın derinliği</td></tr></table><p>Örnekte 9 düğüm, 4 yaprak (D, G, H, I), 4 düzey ve yükseklik 3 vardır.</p></section>
+<section id="types"><h2>2. Ağaç türleri</h2><div class="pair"><div><h3>Full Binary Tree</h3><div id="full"></div><p>Her düğüm 0 veya 2 çocukludur.</p></div><div><h3>Complete Binary Tree</h3><div id="complete"></div><p>Son düzey dışındaki düzeyler doludur; son düzey soldan sağa doldurulur.</p></div></div><p>General Tree: Çocuk sayısı iki ile sınırlı değildir.</p><div class="formula">N = 2L − 1</div><div class="controls"><label>Yaprak sayısı <input id="leaves" min="1" type="number" value="21"/></label><strong id="leafResult"></strong></div><p class="muted">Full Binary Tree için bütün yaprakların aynı derinlikte olması zorunlu değildir.</p></section>
+<section id="traversal"><h2>3. Tree Traversal</h2><table><tr><th>Yöntem</th><th>Sıra</th></tr><tr><td>Preorder</td><td>Kök → Sol → Sağ</td></tr><tr><td>Inorder</td><td>Sol → Kök → Sağ</td></tr><tr><td>Postorder</td><td>Sol → Sağ → Kök</td></tr></table><div class="demo"><div class="controls"><select id="mode"><option>Preorder</option><option>Inorder</option><option>Postorder</option></select><button class="primary" id="play">Oynat</button><button id="prev">Geri</button><button id="next">İleri</button><button id="reset">Sıfırla</button></div><div id="travTree"></div><div class="chips" id="travOrder"></div><p aria-live="polite" id="travStatus"></p></div><pre>void preorder(struct tree *root) {
+    if (!root) return;
+    printf(" %d", root-&gt;info);
+    preorder(root-&gt;left);
+    preorder(root-&gt;right);
+}
+void inorder(struct tree *root) {
+    if (!root) return;
+    inorder(root-&gt;left);
+    printf(" %d", root-&gt;info);
+    inorder(root-&gt;right);
+}
+void postorder(struct tree *root) {
+    if (!root) return;
+    postorder(root-&gt;left);
+    postorder(root-&gt;right);
+    printf(" %d", root-&gt;info);
+}</pre><p>Üç algoritmada da sol alt ağaç sağdan önce dolaşılır; fark kökün ziyaret zamanıdır.</p></section>
+<section id="bst"><h2>4. Binary Search Tree</h2><p>Her düğüm için sol alt ağaçtaki bütün anahtarlar küçük, sağ alt ağaçtaki bütün anahtarlar büyüktür. Alt ağaçlar da BST olmalıdır. Inorder dolaşma sıralı sonuç verir.</p><div class="demo"><h3>Arama simülatörü</h3><div class="controls"><input aria-label="Aranacak sayı" id="target" type="number" value="44"/><button id="search44">44</button><button id="search90">90</button></div><div id="searchTree"></div><div aria-live="polite" id="searchResult"></div></div><table><tr><th>Durum</th><th>Karmaşıklık</th></tr><tr><td>Kökte bulunma</td><td>O(1)</td></tr><tr><td>Dengeli BST</td><td>O(log n)</td></tr><tr><td>Dengesiz BST / bağlı liste</td><td>O(n)</td></tr></table><p>Minimum yükseklikte 1000 düğümlü BST için en fazla 10 karşılaştırma gerekir; bağlı listede 1000 gerekebilir.</p></section>
+<section id="insert"><h2>5. BST oluşturma</h2><p>Yeni değer, kökten başlayarak küçükse sola, büyükse sağa ilerletilir. Boş bağlantıda yaprak oluşturulur. Eşit değer eklenmez.</p><div class="demo"><div class="chips" id="insertSeq"></div><div id="insertTree"></div><input aria-label="Eklenen eleman sayısı" id="insertRange" max="12" min="0" type="range" value="1"/><div class="controls"><button id="insertReset">Sıfırla</button><button id="insertPrev">Geri</button><button class="primary" id="insertNext">Eleman ekle</button><span id="insertStatus"></span></div></div></section>
+<section id="c"><h2>6. C dilinde uygulama</h2><pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+struct tree {
+    int info;
+    struct tree *left, *right;
+};
+struct tree *getNode(void) {
+    return malloc(sizeof(struct tree));
+}
+struct tree *insert(struct tree *root, int x) {
+    if (!root) {
+        root = getNode();
+        if (!root) return NULL;
+        root-&gt;info = x;
+        root-&gt;left = root-&gt;right = NULL;
+        return root;
+    }
+    if (x &lt; root-&gt;info) root-&gt;left = insert(root-&gt;left,x);
+    else if (x &gt; root-&gt;info) root-&gt;right = insert(root-&gt;right,x);
+    return root;
+}
+struct tree *search(struct tree *root, int x) {
+    while (root) {
+        if (x == root-&gt;info) return root;
+        root = x &lt; root-&gt;info ? root-&gt;left : root-&gt;right;
+    }
+    return NULL;
+}</pre><p>Insert recursive, search iterative çalışır. <code>ptr-&gt;info = ino;</code> ile doğrudan güncelleme BST sıralamasını bozabilir. Silip yeniden eklemek veya yeni değerin konumunu doğrulamak gerekir. Kaynakta silme algoritmasının kodu verilmemiştir.</p></section>
+<section id="balance"><h2>7. Dengeli ağaçlar</h2><p>Her düğüm için sol ve sağ alt ağaç yükseklikleri arasındaki fark en fazla 1 olmalıdır (dersin yükseklik dengesi tanımı).</p><div class="formula">|h(sol) − h(sağ)| ≤ 1</div><div class="pair"><div><h3>Dengeli</h3><div id="balanced"></div>Yükseklik 2 · O(log n)</div><div><h3>Dengesiz</h3><div id="unbalanced"></div>Yükseklik 6 · O(n)</div></div><p>Kaynakta AVL (1962), Splay (1978), B-Tree (1972), Red-Black (1972) türleri anılır; rotasyonlar detaylandırılmaz.</p></section>
+<section id="multi"><h2>8. Multi-Way Trees</h2><p>Bir m dereceli arama ağacında en fazla m−1 anahtar ve m çocuk bulunur. Amaç ağaç yüksekliğini ve disk erişimini azaltmaktır. B, B*, B+ ve B# türleri kaynakta listelenir.</p><div id="multiTree"></div></section>
+<section id="btree"><h2>9. B-Tree</h2><p>Yaprakta yer varsa anahtar sıralı biçimde eklenir. Kapasite aşılırsa düğüm bölünür ve ortadaki anahtar üst düğüme çıkar. Üst düğüm dolarsa bölünme yukarı devam eder; kök bölünürse yükseklik artar.</p><p>5. derece B-Tree: en fazla 4 anahtar ve 5 çocuk. Örnek: [2,3,8,14,15] taşınca 8 köke çıkar, [2,3] ve [14,15] çocuk olur.</p><div class="demo"><div class="chips" id="bseq"></div><div id="bTree"></div><input aria-label="Eklenen anahtar sayısı" id="bRange" max="19" min="0" type="range" value="4"/><div class="controls"><button id="bReset">Sıfırla</button><button id="bPrev">Geri</button><button class="primary" id="bNext">Eleman ekle</button><span id="bStatus"></span></div></div><a href="https://www.cs.usfca.edu/~galles/visualization/BTree.html">Kaynakta önerilen B-Tree görselleştirmesi</a></section>
+<section id="review"><h2>10. Hızlı tekrar</h2><table id="reviewTable"></table><h3>Kendini test et</h3><div id="questions"></div><h3>Traversal uygulaması</h3><div id="quizTree"></div><div id="quizInputs"></div><button class="primary" id="check">Cevapları kontrol et</button><p aria-live="polite" id="score"></p></section><footer class="muted">Ağaçlar · Bağımsız, çevrimdışı çalışan ders sayfası</footer></main>
+<script src="../../../assets/js/site.js"></script><script src="../../../assets/js/tree-algorithms.js"></script><script src="../../../assets/js/tree-renderer.js"></script><script src="../../../assets/js/controls.js"></script><script src="lesson.js"></script></body></html>

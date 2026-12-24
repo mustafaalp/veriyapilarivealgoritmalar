@@ -1,0 +1,2 @@
+'use strict';
+function rangeControls(prefix,max,render){let r=$(prefix+'Range');function set(v){r.value=Math.max(0,Math.min(max,v));render(Number(r.value));$(prefix+'Prev').disabled=+r.value===0;$(prefix+'Next').disabled=+r.value===max}r.oninput=()=>set(+r.value);$(prefix+'Reset').onclick=()=>set(0);$(prefix+'Prev').onclick=()=>set(+r.value-1);$(prefix+'Next').onclick=()=>set(+r.value+1);set(+r.value)}

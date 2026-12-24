@@ -1,0 +1,5 @@
+'use strict';
+const N=(v,l=null,r=null)=>({v,l,r});
+function insert(n,v){if(!n)return N(v);if(v<n.v)n.l=insert(n.l,v);if(v>n.v)n.r=insert(n.r,v);return n}function build(a){return a.reduce(insert,null)}function walk(n,m){if(!n)return [];let l=walk(n.l,m),r=walk(n.r,m);return m==='Preorder'?[n.v,...l,...r]:m==='Inorder'?[...l,n.v,...r]:[...l,...r,n.v]}
+
+function B(keys=[],children=[]){return {keys,children}}function bInsert(root,v){function add(n){let i=0;while(i<n.keys.length&&n.keys[i]<v)i++;if(n.children.length){let s=add(n.children[i]);if(s){n.keys.splice(i,0,s.mid);n.children.splice(i,1,s.l,s.r)}}else n.keys.splice(i,0,v);if(n.keys.length<=4)return null;return {mid:n.keys[2],l:B(n.keys.slice(0,2),n.children.slice(0,3)),r:B(n.keys.slice(3),n.children.slice(3))}}let s=add(root);return s?B([s.mid],[s.l,s.r]):root}

@@ -1,0 +1,46 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pointer ve Dinamik Bellek</title><link rel="stylesheet" href="../../../assets/css/main.css"></head><body><aside><a href="../../../index.html">← Ders kataloğu</a><nav id="nav"></nav><button id="theme">Açık / koyu tema</button></aside><main><h1>Pointer ve Dinamik Bellek</h1><p class="muted">Kaynak: Hafta 4.pdf, s. 3–19, Dr. Öğr. Üyesi Ensar Arif Sağbaş. Adresler temsili; int = 4, pointer = 8 bayt varsayılmıştır.</p>
+<section id="basics"><h2>1. Adres ve dereference</h2><p>Pointer bir nesnenin adresini tutar. &amp; adres alma, * ise bildirimde pointer türü, ifadede dereference (adresteki nesneye erişim) anlamına gelir.</p><pre>int k = 5;
+int *ptr = &amp;k;
+k = 10;
+*ptr = 20;
+printf("%d\n", k); // 20
+printf("%p\n", (void *)ptr);</pre><p>PDF s. 4–5 örneği: k değiştiğinde ptr aynı adresi tutar fakat *ptr yeni değeri verir. &amp;ptr ise pointer değişkeninin kendi adresidir.</p><div class="demo" id="basic-lab"></div></section>
+<section id="arithmetic"><h2>2. Pointer aritmetiği ve diziler</h2><pre>int a[] = {10, 20, 30, 40};
+int *p = a;
+p++;
+printf("%d", *p); // 20
+// a[i] == *(a + i)</pre><p>p+1, sizeof(*p) bayt ilerler. Aritmetik aynı dizi içinde veya dizinin bir sonrasına kadar geçerlidir; sonrasındaki adres dereference edilemez. Dizi çoğu ifadede ilk elemanına pointer olarak dönüşür, fakat dizi ve pointer aynı tür değildir.</p><div class="demo" id="array-lab"></div></section>
+<section id="double"><h2>3. Çift pointer ve fonksiyonlar</h2><pre>int k = 5;
+int *p = &amp;k;
+int **pp = &amp;p;
+**pp = 42; // k = 42
+
+void degistir(int *x) { *x = 99; }
+// degistir(&amp;k);</pre><p>C parametreleri değer olarak geçirir. Adres geçirerek çağıranın nesnesini değiştirebiliriz. Pointer değişkeninin kendisini değiştirmek için int ** kullanılabilir.</p><div class="demo" id="double-lab"></div></section>
+<section id="memory"><h2>4. Dinamik bellek: malloc, calloc, realloc, free</h2><p>PDF s. 6–16: çalışma zamanında bellek ayırma, sıfırlama, yeniden boyutlandırma ve serbest bırakma. Otomatik yerel değişkenler tipik olarak stack üzerinde, dinamik tahsisler heap üzerinde tutulur; C standardı bu fiziksel yerleşimi zorunlu kılmaz.</p><table><tr><th>Fonksiyon</th><th>Davranış</th></tr><tr><td>malloc(n)</td><td>n bayt; başlangıç değerleri belirsiz</td></tr><tr><td>calloc(n,s)</td><td>n × s bayt; tüm bitler sıfır</td></tr><tr><td>realloc(p,n)</td><td>Boyut değişir; adres değişebilir; ortak kısım korunur</td></tr><tr><td>free(p)</td><td>Tahsisi serbest bırakır; p otomatik NULL olmaz</td></tr></table><pre>#include &lt;stdlib.h&gt;
+int *p = calloc(3, sizeof *p);
+if (p == NULL) return 1;
+p[0] = 7;
+int *tmp = realloc(p, 5 * sizeof *p);
+if (tmp != NULL) {
+    p = tmp;
+    p[3] = p[4] = 0;
+}
+free(p);
+p = NULL;</pre><p>PDF s. 12 ekran görüntüsündeki malloc değerleri güvenilir değildir: başlatılmamış int okumayın. realloc başarısız olursa eski blok geçerlidir; geçici pointer kullanın. free belleği tahsis ediciye iade eder, işletim sistemine hemen dönmesi garanti değildir.</p><div class="demo" id="heap-lab"></div></section>
+<section id="matrix"><h2>5. Dinamik matris (int **)</h2><p>PDF s. 17–19: önce satır pointer dizisi, ardından her satır için ayrı tahsis. Satırlar bitişik olmak zorunda değildir. Aşağıdaki örnekte boyutlar 2 × 3 olarak sabitlenmiştir.</p><pre>int rows = 2, cols = 3;
+int **m = malloc(rows * sizeof *m);
+if (!m) return 1;
+for (int i = 0; i &lt; rows; i++) {
+    m[i] = calloc(cols, sizeof *m[i]);
+    if (!m[i]) {
+        while (i &gt; 0) free(m[--i]);
+        free(m);
+        return 1;
+    }
+}
+m[1][2] = 9;
+for (int i = 0; i &lt; rows; i++) free(m[i]);
+free(m);</pre><div class="demo" id="matrix-lab"></div></section>
+<section id="errors"><h2>6. Yaygın hatalar</h2><table><tr><th>Hata</th><th>Önlem</th></tr><tr><td>Wild pointer</td><td>Başlatmadan kullanma; NULL veya geçerli adres ata.</td></tr><tr><td>NULL dereference</td><td>Geçerli nesneye işaret ettiğini kontrol et.</td></tr><tr><td>Dangling pointer / use-after-free</td><td>Serbest bırakılan nesneye erişme; tüm alias'ları dikkate al.</td></tr><tr><td>Memory leak</td><td>Sahip olunan tahsisi kaybetmeden free çağır.</td></tr><tr><td>Double free</td><td>Aynı tahsisi iki kez serbest bırakma.</td></tr><tr><td>Out-of-bounds</td><td>İndeks sınırlarını kontrol et.</td></tr></table><p>Pointerlar <a href="../linked-lists/index.html">bağlı listelerde</a> next, <a href="../trees/index.html">ağaçlarda</a> left/right bağlantılarını temsil eder.</p></section>
+<section id="quiz"><h2>7. Sınav alıştırmaları</h2><details><summary>int k=5; int *p=&amp;k; *p=12; k kaçtır?</summary><p>12.</p></details><details><summary>int 4 bayt ise 0x1000 adresindeki p+3 nedir?</summary><p>0x100C (geçerli dizi sınırları varsayımıyla).</p></details><details><summary>malloc ile calloc arasındaki fark nedir?</summary><p>calloc tüm bitleri sıfırlar; malloc başlatmaz.</p></details><details><summary>realloc başarısız olursa eski blok ne olur?</summary><p>Geçerli kalır; doğrudan p üzerine atama adresi kaybettirebilir.</p></details><details><summary>3 × 4 matris için satır pointerları 8, int 4 bayt ise toplam kaç bayt?</summary><p>3×8 + 3×4×4 = 72 bayt (tahsis edici ek yükü hariç).</p></details></section></main><script src="../../../assets/js/site.js"></script><script src="lesson.js"></script></body></html>

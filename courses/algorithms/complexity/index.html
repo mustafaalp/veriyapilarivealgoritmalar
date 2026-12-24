@@ -1,0 +1,52 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Algoritma Analizi</title><link rel="stylesheet" href="../../../assets/css/main.css"></head><body><aside><a href="../../../index.html">← Ders kataloğu</a><nav id="nav"></nav><button id="theme">Açık / koyu tema</button></aside><main><small>ALGORİTMALAR</small><h1>Algoritma Analizi ve Asimptotik Notasyonlar</h1><p class="muted">Kaynak: Hafta 5 - Notasyonlar.pdf, Dr. Öğr. Üyesi Ensar Arif Sağbaş, s. 1–50. Teknik düzeltmeler metinde belirtilmiştir.</p><section id="intro"><h2>1. Algoritma analizi (s. 2–18)</h2><p>T(n), seçilen temel işlemin girdi boyutu n için tekrar sayısıdır. Zaman analizi işlem sayısını, alan analizi kod, veri ve çağrı yığını dahil bellek gereksinimini inceler. Teorik analiz donanımdan bağımsızdır; benchmark ise belirli ortamda ölçülen süredir.</p><p>En iyi ve en kötü durum aynı boyuttaki girdiler üzerindeki minimum ve maksimum maliyettir. Ortalama durum bir olasılık dağılımına göre beklenen maliyettir; her zaman iki uç değerin ortalaması değildir.</p><p>Zaman–alan takası: ek matris kullanmak O(n²) ek alan, kare matrisi yerinde transpoze etmek O(1) ek alan gerektirir. Her ikisi de Θ(n²) zaman alır; gerçek hız ölçüme bağlıdır.</p></section><section id="counts"><h2>2. T(n) işlem sayımı (s. 19–23)</h2><pre>float ortalama(int a[], int n) {
+ float toplam=0;
+ for(int i=0;i&lt;n;i++) toplam+=a[i];
+ float ort=toplam/n;
+ return ort;
+}</pre><p>n ≥ 1. PDF sayım modelinde başlangıç 1, döngü kontrolü 2n+2, gövde n, bölme/atama 1 ve return 1: T(n)=3n+5.</p><div class="demo analysis-lab" data-kind="mean"></div><pre>int min(int a[], int n) {
+ int m=a[0];
+ for(int i=1;i&lt;n;i++) if(a[i]&lt;m) m=a[i];
+ return m;
+}</pre><p>Minimum aramada n−1 karşılaştırma yapılır. PDF modelinde T(n)=3n+1+u; u minimum güncelleme sayısıdır. En iyi 3n+1, en kötü 4n. PDF ortalama için (7n+1)/2 varsayar; rastgele farklı değerlerin permütasyonunda beklenen u=Hₙ−1.</p><div class="demo analysis-lab" data-kind="min"></div><pre>for(int i=0;i&lt;n;i++)
+ for(int j=0;j&lt;m;j++)
+  c[i][j]=a[i][j]+b[i][j];</pre><p>Gövde nm kez çalışır. PDF sayımına göre dış döngü 2n+2, iç döngü n(2m+2), gövde nm: T(n,m)=3nm+4n+2. Sayfa 22 toplamında +4 yazılmış; sayfa 23 ve satır toplamları +2 sonucunu verir.</p><div class="demo analysis-lab" data-kind="matrix"></div></section><section id="bounds"><h2>3. Asimptotik notasyonlar (s. 24–25, 34–37)</h2><table><tr><th>Notasyon</th><th>Tanım (n ≥ n₀)</th></tr><tr><td>O(g)</td><td>0 ≤ f(n) ≤ c·g(n)</td></tr><tr><td>Ω(g)</td><td>0 ≤ c·g(n) ≤ f(n)</td></tr><tr><td>Θ(g)</td><td>0 ≤ c₁·g(n) ≤ f(n) ≤ c₂·g(n)</td></tr></table><p>Sabitler pozitiftir. O üst, Ω alt, Θ sıkı sınırdır; bunlar doğrudan kötü, iyi ve ortalama durum anlamına gelmez. Örneğin 3n²+2n+5 = Θ(n²), ayrıca O(n³) de geçerli fakat gevşek sınırdır.</p><p>Sayfa 34–36 büyüme sınıfları: 1, log n, n, n log n, n², n³, 2ⁿ, 10ⁿ, n!. Aşağıdaki grafik logaritmik dikey ölçek kullanır.</p><div class="demo" id="growth"></div></section><section id="rules"><h2>4. Big-O hesaplama kuralları (s. 26–31, 43–45)</h2><pre>for(i=1;i&lt;=n;i++) m+=2;
+// Θ(n)
+for(i=1;i&lt;=n;i++)
+ for(j=1;j&lt;=n;j++) k++;
+// Θ(n²)
+for(i=0;i&lt;n;i++)
+ for(j=i;j&lt;n;j++) count++;
+// n(n+1)/2 = Θ(n²)
+for(i=1;i&lt;n;i*=2) count++;
+// ceil(log2(n)) = Θ(log n)</pre><p>Ardışık blokların maliyetleri toplanır; bağımsız iç içe döngüler çarpılır, bağımlı sınırlar için toplam alınır. If/else en kötü maliyeti koşul ve en pahalı erişilebilir dalın toplamıdır.</p><div class="demo analysis-lab" data-kind="loops"></div></section><section id="factorial"><h2>5. Recursive ve iteratif faktöriyel (s. 6, 33)</h2><pre>long fact(int n){
+ if(n==0)return 1;
+ return n*fact(n-1);
+}
+long factLoop(int n){
+ long f=1;
+ for(int i=1;i&lt;=n;i++)f*=i;
+ return f;
+}</pre><p>Bu iki örnek sabit maliyetli aritmetik varsayımıyla Θ(n) zaman alır. Recursive sürüm Θ(n) çağrı yığını, iteratif sürüm Θ(1) ek alan kullanır. Bu eşitlik bütün recursive algoritmalar için geçerli değildir.</p><div class="demo analysis-lab" data-kind="fact"></div></section><section id="subarray"><h2>6. Maksimum alt dizi toplamı (s. 38–42)</h2><p>Bitişik alt dizinin maksimum toplamını bul. PDF örnekleri: −2,11,−4,13,−5,2 → 20; 1,2,−5,4,7,−2 → 11; 1,5,−3,4,−2,1 → 7. PDF kodları boş alt diziye izin verir (tümü negatifse 0).</p><pre>for(i=0;i&lt;n;i++)
+ for(j=i;j&lt;n;j++){
+  sum=0;
+  for(k=i;k&lt;=j;k++)sum+=a[k];
+  if(sum&gt;best)best=sum;
+ }
+// Θ(n³)
+for(i=0;i&lt;n;i++){
+ sum=0;
+ for(j=i;j&lt;n;j++){sum+=a[j];if(sum&gt;best)best=sum;}
+}
+// Θ(n²)
+sum=best=0;
+for(j=0;j&lt;n;j++){
+ sum+=a[j];
+ if(sum&gt;best)best=sum;
+ if(sum&lt;0)sum=0;
+}
+// Θ(n)</pre><div class="demo analysis-lab" data-kind="sub"></div><p>Sayfa 42 benchmark tablosunda n=1000 için kübik 0,223111 s, karesel 0,001630 s, n log n 0,000154 s, doğrusal 0,000053 s. Bunlar kaynakta verilen deneysel değerlerdir, güncel cihaz ölçümü değildir.</p></section><section id="binary"><h2>7. Logaritmik karmaşıklık ve ikili arama (s. 44–48)</h2><pre>while(low&lt;=high){
+ int mid=low+(high-low)/2;
+ if(a[mid]==key)return mid;
+ if(a[mid]&lt;key)low=mid+1;
+ else high=mid-1;
+}</pre><p>64 → 32 → 16 → 8 → 4 → 2 → 1: 6 yarıya indirme, 7 durum. 64 elemanda en fazla 7 orta eleman kontrolü gerekir; log₂64=6.</p><div class="demo analysis-lab" data-kind="binary"></div></section><section id="quiz"><h2>8. Sınav hazırlığı (s. 49–50)</h2><p>Sadece döngü sayısını değil sınırlarını incele. Sabit katsayıları ve düşük dereceli terimleri asimptotik gösterimde çıkar.</p><details><summary>3n²+4n+2 hangi sınıftadır?</summary><p>Θ(n²).</p></details><details><summary>İki ardışık n döngüsü?</summary><p>Θ(n), 2n gövde çalışması.</p></details><details><summary>İki iç içe n² döngüsü?</summary><p>Θ(n⁴).</p></details><details><summary>n=10 için üçgensel döngü?</summary><p>55.</p></details><details><summary>n=10 için i*=2 döngüsü?</summary><p>4: 1,2,4,8.</p></details><details><summary>Θ yalnızca ortalama durum mudur?</summary><p>Hayır; herhangi bir maliyet fonksiyonunun sıkı sınırıdır.</p></details></section></main><script src="../../../assets/js/site.js"></script><script src="lesson.js"></script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kuyruk (Queue)</title><link rel="stylesheet" href="../../../assets/css/main.css"><link rel="stylesheet" href="lesson.css"></head><body><aside><a href="../../../index.html">← Ders kataloğu</a><nav id="nav"></nav><button id="theme">Açık / koyu tema</button></aside><main><header><small>VERİ YAPILARI · İNTERAKTİF DERS</small><h1>Kuyruk (Queue)</h1><p>Kaynak: Ensar Arif Sağbaş, Kuyruk, s. 1–20.</p></header><section id="s0"><h2>1. FIFO ve operasyonlar</h2><p>FIFO (First In First Out) veya LILO: ilk giren ilk çıkar. Enqueue sona ekler; dequeue baştan çıkarır. front/getHead ilk elemanı silmeden verir; size eleman sayısını, isEmpty boşluğu bildirir. Boş kuyrukta front/dequeue underflow; sabit kapasite dolduğunda overflow oluşur.</p><p>Kullanım: yazıcı kuyruğu, tampon bellek, mesajlaşma, BFS ve işletim sistemi görevleri. Öncelik kuyruğu normal FIFO’dan farklıdır.</p></section><section id="s1"><h2>2. Üç gerçekleştirim</h2><p>Kaydırmalı dizide front=0, çıkarma sonrası kalan elemanlar sola kayar. Çevrimsel dizide indisler modulo N ile ilerler. Bağlı listede head ve tail tutulur; son eleman silinince ikisi de NULL olur.</p><table><tr><th>Model</th><th>Enqueue</th><th>Dequeue</th></tr><tr><td>Kaydırmalı</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Çevrimsel</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Bağlı liste</td><td>O(1)</td><td>O(1)</td></tr></table></section><section id="s2"><h2>3. Çevrimsel indisler</h2><p>PDF s.16–18 modelinde ön ilk elemanı, arka sonraki ekleme konumunu gösterir. count=0 boş, count=N dolu. Her iki durumda ön=arka olabilir. Alternatif s.19 modelinde bir hücre boş bırakılır: boş ön=arka; dolu (arka+1)%N=ön; kullanılabilir kapasite N−1.</p><p class="formula">arka = (arka + 1) % N</p><p class="formula">ön = (ön + 1) % N</p></section><section id="s3"><h2>4. İnteraktif kuyruk laboratuvarı</h2><div class="demo"><div class="controls"><label>Model <select id="qm"><option value="shift">Kaydırmalı dizi</option><option value="ring">Çevrimsel (count)</option><option value="reserve">Çevrimsel (N−1)</option><option value="linked">Bağlı liste</option></select></label><label>N <input id="qn" type="number" min="2" max="16" value="7"></label><button id="qr">Sıfırla</button><button id="qe">PDF s.18 örneği</button></div><div class="controls"><label>Değer <input id="qv" value="4"></label><button id="push">Enqueue</button><button id="pop">Dequeue</button><button id="peek">Front</button><button id="size">Size</button><button id="empty">isEmpty</button></div><div id="qcells" class="lab-cells"></div><div id="qring" class="ring"></div><p id="qstate"></p><p id="qmsg" aria-live="polite"></p><button id="qb">Önceki adım</button> <button id="qnext">Sonraki adım</button></div></section><section id="s4"><h2>5. C gerçekleştirimleri</h2><pre><code>/* Kaydırmalı: n &lt; N ise ekle */
+K[n++]=x;
+/* n &gt; 0 ise çıkar */
+x=K[0];
+for(int i=0;i&lt;n-1;i++) K[i]=K[i+1];
+n--;</code></pre><pre><code>#define N 7
+typedef struct {int K[N], on, arka, count;} Queue;
+int enqueue(Queue *q,int x){
+ if(q-&gt;count==N) return 0;
+ q-&gt;K[q-&gt;arka]=x;
+ q-&gt;arka=(q-&gt;arka+1)%N;
+ q-&gt;count++; return 1;
+}
+int dequeue(Queue *q,int *x){
+ if(!q-&gt;count) return 0;
+ *x=q-&gt;K[q-&gt;on];
+ q-&gt;on=(q-&gt;on+1)%N;
+ q-&gt;count--; return 1;
+}
+/* Queue q={0}; */</code></pre><pre><code>/* Node: int value; struct Node *next; */
+/* enqueue: allocate p, set p-&gt;next=NULL */
+if(tail) tail-&gt;next=p; else head=p;
+tail=p;
+/* dequeue: after checking head != NULL */
+Node *old=head; int x=old-&gt;value;
+head=head-&gt;next; if(!head) tail=NULL;
+free(old);</code></pre></section><section id="quiz"><h2>Sınav hazırlığı</h2><details><summary>FIFO nedir?</summary><p>İlk giren ilk çıkar.</p></details><details><summary>Enqueue hangi uçta?</summary><p>Arka.</p></details><details><summary>Front elemanı siler mi?</summary><p>Hayır.</p></details><details><summary>Kaydırmalı dequeue maliyeti?</summary><p>O(n).</p></details><details><summary>N=7, arka=6 ise sonraki arka?</summary><p>0.</p></details><details><summary>Count modelinde ön=arka ne anlama gelir?</summary><p>Count ile ayırt edilir: boş veya dolu.</p></details><details><summary>N−1 modelinde N=7 kapasite?</summary><p>6.</p></details><details><summary>N−1 modelinde doluluk koşulu?</summary><p>(arka+1)%N=ön.</p></details><details><summary>Son bağlı liste düğümü silinirse?</summary><p>Head ve tail NULL olur.</p></details><details><summary>PDF s.18 örneğinde 15,6,8 ardından 4 ve 20 eklenip bir çıkarılırsa?</summary><p>6,8,4,20; ön=4, arka=1.</p></details></section><section id="book-examples"><h2>YMT219 — Çevrimsel kuyruk</h2><p class="muted">Kaynak: tüm.pdf, PDF sayfası 251–261.</p><p>Front ve eleman sayısı ile boş/dolu ayrılır; ekleme indeksi (front+size)%capacity.</p><p>Değerleri virgülle ayırarak girin; Hazırla ile yeni animasyonu oluşturun. İleri/geri adım ve oynatma kullanılabilir.</p><div class="demo" data-book-lab="queue" data-values="49,23,44,22" data-target="0"></div><details><summary>İlk çıkan?</summary><p>49.</p></details></section></main><script src="../../../assets/js/site.js"></script><script src="lesson.js"></script><script src="../../../assets/js/book-labs.js"></script></body></html>

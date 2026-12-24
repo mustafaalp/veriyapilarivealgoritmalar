@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sıralama ve Arama</title><link rel="stylesheet" href="../../../assets/css/main.css"><link rel="stylesheet" href="lesson.css"></head><body><aside><a href="../../../index.html">← Ders kataloğu</a><nav id="nav"></nav><button id="theme">Açık / koyu tema</button></aside><main><small>ALGORİTMALAR</small><h1>Sıralama ve Arama Algoritmaları</h1><p class="muted">Kaynak: Sıralama Arama.pdf, s. 2–27, Dr. Öğr. Üyesi Ensar Arif Sağbaş. Quick Sort bölme yöntemi eğitim için uyarlanmıştır.</p><section id="intro"><h2>1. Temel kavramlar</h2><p>Anahtar, kayıtların sıralandığı alandır. Artan sırada eşit değerlere izin verilir. Stabil algoritma eşit anahtarlı kayıtların göreli sırasını korur. İçsel sıralama RAM üzerinde, dışsal sıralama disk gibi ikincil depolama ile yapılır.</p><p>q arama için doğrusal yaklaşım O(qn), önce etkin sıralama ve sonra ikili arama O(n log n + q log n) maliyetlidir. Tek arama için sıralama gerekmeyebilir.</p></section><section id="comparison"><h2>2. Karmaşıklık tablosu</h2><div style="overflow:auto"><table><thead><tr><th>Algoritma</th><th>En iyi</th><th>Ortalama</th><th>En kötü</th><th>Stabil</th><th>Ek bellek</th></tr></thead><tbody><tr><td>Bubble</td><td>n</td><td>n²</td><td>n²</td><td>Evet</td><td>O(1)</td></tr><tr><td>Selection</td><td>n²</td><td>n²</td><td>n²</td><td>Hayır</td><td>O(1)</td></tr><tr><td>Insertion</td><td>n</td><td>n²</td><td>n²</td><td>Evet</td><td>O(1)</td></tr><tr><td>Merge</td><td>n log n</td><td>n log n</td><td>n log n</td><td>Evet</td><td>O(n)</td></tr><tr><td>Quick</td><td>n log n</td><td>n log n</td><td>n²</td><td>Hayır</td><td>O(log n) ort., O(n) kötü</td></tr><tr><td>Linear</td><td>1</td><td>n</td><td>n</td><td>—</td><td>O(1)</td></tr><tr><td>Binary</td><td>1</td><td>log n</td><td>log n</td><td>—</td><td>O(1)</td></tr></tbody></table></div><p>Zaman sütunları Big-O gösterimidir. Quick Sort ek belleği çağrı yığınını içerir. Merge dışındaki beş sıralama yönteminden dört tanesi yerinde çalışır.</p><pre>void swap(int *a,int *b){int t=*a;*a=*b;*b=t;}</pre></section><section id="algo-0"><h2>3. Bubble Sort</h2><p>Komşu elemanları karşılaştırır; her tur en büyük kalan elemanı sona taşır. Değişim yoksa erken çıkar.</p><pre>void bubble(int a[], int n) {
+ for(int i=0;i&lt;n-1;i++){
+  int changed=0;
+  for(int j=0;j&lt;n-1-i;j++)
+   if(a[j]&gt;a[j+1]){swap(&amp;a[j],&amp;a[j+1]);changed=1;}
+  if(!changed) break;
+ }
+}</pre><div class="demo sort-lab" data-kind="0"></div></section><section id="algo-1"><h2>4. Selection Sort</h2><p>PDF s. 11–12 örneğindeki gibi kalan bölümün maksimumunu seçip sona yerleştirir. Tam n(n−1)/2 karşılaştırma, en fazla n−1 swap.</p><pre>void selection(int a[], int n){
+ for(int i=n-1;i&gt;0;i--){
+  int k=0;
+  for(int j=1;j&lt;=i;j++) if(a[j]&gt;a[k]) k=j;
+  if(k!=i) swap(&amp;a[k],&amp;a[i]);
+ }
+}</pre><div class="demo sort-lab" data-kind="1"></div></section><section id="algo-2"><h2>5. Insertion Sort</h2><p>Anahtarı geçici değişkende tutar, büyük elemanları sağa kaydırır. Neredeyse sıralı veride etkilidir.</p><pre>void insertion(int a[], int n){
+ for(int i=1;i&lt;n;i++){
+  int key=a[i],j=i-1;
+  while(j&gt;=0 &amp;&amp; a[j]&gt;key){a[j+1]=a[j];j--;}
+  a[j+1]=key;
+ }
+}</pre><div class="demo sort-lab" data-kind="2"></div></section><section id="algo-3"><h2>6. Merge Sort</h2><p>PDF s. 20 gibi 1, 2, 4 genişlikli sıralı blokları birleştirir. Eşitlikte soldan seçerek stabil kalır. Dışsal sıralama için uygundur.</p><pre>void merge_sort(int a[], int n, int aux[]){
+ for(int w=1;w&lt;n;w*=2){
+  for(int l=0;l&lt;n;l+=2*w){
+   int m=l+w&lt;n?l+w:n, r=l+2*w&lt;n?l+2*w:n;
+   int i=l,j=m,k=l;
+   while(i&lt;m &amp;&amp; j&lt;r) aux[k++]=a[i]&lt;=a[j]?a[i++]:a[j++];
+   while(i&lt;m) aux[k++]=a[i++];
+   while(j&lt;r) aux[k++]=a[j++];
+   for(k=l;k&lt;r;k++) a[k]=aux[k];
+  }
+ }
+}</pre><div class="demo sort-lab" data-kind="3"></div></section><section id="algo-4"><h2>7. Quick Sort</h2><p>Ortadaki elemanı pivot seçip sona alır; Lomuto partition ile pivotu yerine koyar. Rastgele veya median-of-three pivot kötü bölünme riskini azaltır; çok eşit anahtarda üç yollu partition tercih edilebilir.</p><pre>void quick(int a[], int l, int r){
+ if(l&gt;=r)return;
+ swap(&amp;a[l+(r-l)/2],&amp;a[r]);
+ int p=a[r],i=l;
+ for(int j=l;j&lt;r;j++) if(a[j]&lt;p) swap(&amp;a[i++],&amp;a[j]);
+ swap(&amp;a[i],&amp;a[r]);
+ quick(a,l,i-1);quick(a,i+1,r);
+}</pre><div class="demo sort-lab" data-kind="4"></div></section><section id="algo-5"><h2>8. Linear Search</h2><p>Sırasız dizide de çalışır; ilk eşleşmenin indeksini, yoksa -1 döndürür.</p><pre>int linear(int a[],int n,int key){
+ for(int i=0;i&lt;n;i++) if(a[i]==key)return i;
+ return -1;
+}</pre><div class="demo sort-lab" data-kind="5"></div></section><section id="algo-6"><h2>9. Binary Search</h2><p>Artan sıralı dizi gerekir. left, right, mid ile aralık yarıya iner. Eşit değerlerde herhangi bir eşleşmeyi döndürebilir.</p><pre>int binary(int a[],int n,int key){
+ int l=0,r=n-1;
+ while(l&lt;=r){
+  int m=l+(r-l)/2;
+  if(a[m]==key)return m;
+  if(a[m]&lt;key)l=m+1;else r=m-1;
+ }
+ return -1;
+}</pre><div class="demo sort-lab" data-kind="6"></div></section><section id="guide"><h2>10. Seçim rehberi ve alıştırmalar</h2><p>Küçük, neredeyse sıralı veri: Insertion. Az taşıma: Selection. Stabilite veya disk verisi: Merge. Genel amaçlı bellek içi sıralama: Quick. Sık güncelleme ve arama: hash veya dengeli ağaç. Hibrit algoritmaların geçiş eşiği ölçümle belirlenir.</p><details><summary>8 elemanlı Selection kaç karşılaştırma yapar?</summary>28.</details><details><summary>8 elemanlı Merge kaç birleştirme turu yapar?</summary>3.</details><details><summary>Insertion ters sıralı 8 elemanda kaç anahtar karşılaştırması yapar?</summary>28; formül n(n−1)/2.</details><details><summary>Binary Search neden sırasız dizide çalışmaz?</summary>Ortadaki değer arama yönünü güvenilir biçimde belirleyemez.</details></section><section id="book-examples"><h2>YMT219 — Sıralama algoritmaları</h2><p class="muted">Kaynak: tüm.pdf, PDF sayfası 659–733.</p><p>Bubble komşuları değiştirir; selection minimumu seçer; insertion sıralı ön eke ekler. Üçü de en kötü O(n²). Merge sort O(n log n) zaman ve O(n) ek bellek kullanır; quicksort ortalama O(n log n), en kötü O(n²); radix basamaklara göre işler.</p><p>Değerleri virgülle ayırarak girin; Hazırla ile yeni animasyonu oluşturun. İleri/geri adım ve oynatma kullanılabilir.</p><div class="demo" data-book-lab="sorting" data-values="29,16,14,99,127,3" data-target="0"></div><details><summary>Selection sort ilk turda hangi değer başa gelir?</summary><p>3.</p></details></section></main><script src="../../../assets/js/site.js"></script><script src="../../../assets/js/book-labs.js"></script><script src="lesson.js"></script></body></html>
